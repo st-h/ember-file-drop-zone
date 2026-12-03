@@ -272,4 +272,49 @@ module('Integration | Component | file-drop-zone', function (hooks) {
       'dragging: false hovering: false',
     );
   });
+  test('the dropped entries are handed over, read during the drop', async function (assert) {
+    assert.expect(3);
+    const folder = { isDirectory: true, name: 'album', fullPath: '/album' };
+    const file = new File([], 'mix.wav');
+    let readAfterDrop = false;
+    this.set('onDrop', function (files, entries) {
+      assert.deepEqual(files, [file]);
+      assert.deepEqual(entries, [folder], 'the entry of each dropped item');
+      assert.false(readAfterDrop, 'read while the drop event ran');
+    });
+    await render(hbs`<FileDropZone @onDrop={{this.onDrop}} />`);
+
+    const dropEvent = new CustomEvent('drop', {
+      bubbles: true,
+      cancelable: true,
+    });
+    dropEvent.dataTransfer = {
+      types: ['Files'],
+      items: [
+        {
+          kind: 'file',
+          getAsFile: () => file,
+          webkitGetAsEntry: () => (readAfterDrop ? null : folder),
+        },
+      ],
+    };
+    this.element
+      .querySelector('.ember-file-drop-zone')
+      .dispatchEvent(dropEvent);
+    readAfterDrop = true;
+    await settled();
+  });
+
+  test('without entry support the entries are empty', async function (assert) {
+    assert.expect(2);
+    this.set('onDrop', function (files, entries) {
+      assert.strictEqual(files.length, 1);
+      assert.deepEqual(entries, []);
+    });
+    await render(hbs`<FileDropZone @onDrop={{this.onDrop}} />`);
+    this.element
+      .querySelector('.ember-file-drop-zone')
+      .dispatchEvent(createDropEvent());
+    await settled();
+  });
 });

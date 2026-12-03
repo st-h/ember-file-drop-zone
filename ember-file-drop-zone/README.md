@@ -72,10 +72,12 @@ as |state|>
 
 ### Events
 
-#### onDrop(files)
+#### onDrop(files, entries)
 called when files have been dropped (or when only accepted files remain after filtering via `@accept`)
 
 **files** an array of js file objects that were dropped
+
+**entries** an array of the `FileSystemEntry` of every dropped item (`webkitGetAsEntry()`), read during the drop event because they cannot be read later. A dropped folder arrives as one `FileSystemDirectoryEntry` whose files can be read from it. Not filtered by `@accept`. Empty where the browser offers no entries.
 
 #### onDropRejected(files)
 called when files have been dropped that do not match the `@accept` filter

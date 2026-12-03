@@ -5,7 +5,7 @@ import { action } from '@ember/object';
 interface FileDropZoneComponentArgs {
   disabled: boolean;
   accept?: string;
-  onDrop?: (files: File[]) => void;
+  onDrop?: (files: File[], entries: FileSystemEntry[]) => void;
   onDropRejected?: (files: File[]) => void;
   onDragEnter?: (count: number) => void;
   onDragLeave?: () => void;
@@ -110,10 +110,12 @@ export default class FileDropZoneComponent extends Component<FileDropZoneCompone
     }
 
     const files = this.extractFiles(e);
+    // Entries can only be read while the drop event runs.
+    const entries = this.extractEntries(e);
     const { accepted, rejected } = this.filterFiles(files);
 
     if (accepted.length > 0 && this.args.onDrop) {
-      this.args.onDrop(accepted);
+      this.args.onDrop(accepted, entries);
     }
     if (rejected.length > 0 && this.args.onDropRejected) {
       this.args.onDropRejected(rejected);
@@ -159,6 +161,21 @@ export default class FileDropZoneComponent extends Component<FileDropZoneCompone
     this.dragging = false;
     this.hovering = false;
     this.windowEnteredCounter = 0;
+  }
+
+  // The file system entry of each dropped item, so a dropped folder can be
+  // read. Empty where the browser has no entries.
+  extractEntries(event: DragEvent): FileSystemEntry[] {
+    const entries: FileSystemEntry[] = [];
+    const items = event.dataTransfer?.items;
+    if (!items) return entries;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]!;
+      if (item.kind !== 'file' || typeof item.webkitGetAsEntry !== 'function') continue;
+      const entry = item.webkitGetAsEntry();
+      if (entry) entries.push(entry);
+    }
+    return entries;
   }
 
   extractFiles(event: DragEvent) {
