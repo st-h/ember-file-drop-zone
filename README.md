@@ -15,9 +15,8 @@ easily add a dropzone to enable file drag and drop to your ember app
 Compatibility
 ------------------------------------------------------------------------------
 
-* Ember.js v3.16 or above
-* Ember CLI v2.13 or above
-* Node.js v10 or above
+* Ember.js v5.8 or above
+* Embroider or ember-auto-import v2
 
 Since version 1.0.0 this addon makes use of glimmer components only.
 
