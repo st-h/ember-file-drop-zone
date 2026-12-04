@@ -1,6 +1,6 @@
 {
   "name": "test-app",
-  "version": "3.0.0-rc.0",
+  "version": "3.0.0",
   "description": "Test app for ember-file-drop-zone",
   "keywords": [
     "ember",
